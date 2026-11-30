@@ -2,7 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { isPortalAdmin } from "@/lib/portalAdmins";
+import { isListedStaffEmail } from "@/lib/staffClassAccess";
+import { getBrowserSupabase } from "@/lib/supabaseClient";
 
 type Props = {
   phone: string;
@@ -20,16 +23,50 @@ function LockIcon({ className = "h-4 w-4" }: { className?: string }) {
 
 export default function GuardianLogin({ phone, reg, busy, message, onPhoneChange, onRegChange, onSubmit }: Props) {
   const [helpOpen, setHelpOpen] = useState(false);
+  const [accessToken, setAccessToken] = useState<string | null>(null);
+  const [verifiedToken, setVerifiedToken] = useState<string | null>(null);
+  const canNavigateHome = accessToken !== null && accessToken === verifiedToken;
   const fieldClass = "mt-2 min-h-14 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-base text-blue-950 outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:bg-white focus:ring-4 focus:ring-sky-100 disabled:opacity-60";
+
+  useEffect(() => {
+    const supabase = getBrowserSupabase();
+    if (!supabase) return;
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setAccessToken(session?.access_token ?? null);
+    });
+    return () => subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    const supabase = getBrowserSupabase();
+    if (!supabase || !accessToken) return;
+
+    let active = true;
+    void supabase.auth.getUser(accessToken).then(({ data: { user }, error }) => {
+      if (!active) return;
+      const allowed = !error && user?.email_confirmed_at && user.user_metadata?.portal_role !== "guardian"
+        && (isPortalAdmin(user.email) || isListedStaffEmail(user.email));
+      setVerifiedToken(allowed ? accessToken : null);
+    }).catch(() => {
+      if (active) setVerifiedToken(null);
+    });
+    return () => { active = false; };
+  }, [accessToken]);
+
+  const brandClass = "flex min-w-0 items-center gap-3";
+  const brand = <>
+    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white"><Image src="/school-logo-transparent.png" alt="" width={36} height={36} priority /></div>
+    <div><p className="text-sm font-semibold tracking-tight sm:text-base">Regal Tulip School</p><p className="mt-0.5 text-[10px] font-medium uppercase tracking-[0.2em] text-slate-500 sm:text-xs">Parent &amp; Guardian Portal</p></div>
+  </>;
 
   return <main className="min-h-screen bg-[linear-gradient(135deg,#f8fbff_0%,#eef6ff_48%,#f8fafc_100%)] text-blue-950 selection:bg-sky-200">
     <div className="mx-auto max-w-[1440px] px-5 py-5 sm:px-8 sm:py-7 lg:px-12">
       <header className="flex items-center justify-between gap-4">
-        <Link href="/" className="flex min-w-0 items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-600">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white"><Image src="/school-logo-transparent.png" alt="" width={36} height={36} priority /></div>
-          <div><p className="text-sm font-semibold tracking-tight sm:text-base">Regal Tulip School</p><p className="mt-0.5 text-[10px] font-medium uppercase tracking-[0.2em] text-slate-500 sm:text-xs">Parent &amp; Guardian Portal</p></div>
-        </Link>
-        <Link href="/" className="shrink-0 rounded-lg px-2 py-3 text-sm font-medium text-slate-600 transition hover:text-blue-950 focus-visible:outline-2 focus-visible:outline-sky-600"><span aria-hidden="true">&larr; </span><span className="hidden sm:inline">Back to </span>Home</Link>
+        {canNavigateHome ? <>
+          <Link href="/" className={`${brandClass} rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-600`}>{brand}</Link>
+          <Link href="/" className="shrink-0 rounded-lg px-2 py-3 text-sm font-medium text-slate-600 transition hover:text-blue-950 focus-visible:outline-2 focus-visible:outline-sky-600"><span aria-hidden="true">&larr; </span><span className="hidden sm:inline">Back to </span>Home</Link>
+        </> : <div className={brandClass}>{brand}</div>}
       </header>
 
       <div className="my-8 grid overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-xl shadow-blue-950/10 sm:my-10 lg:min-h-[690px] lg:grid-cols-[1.05fr_1fr]">
