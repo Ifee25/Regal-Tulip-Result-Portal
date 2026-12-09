@@ -224,17 +224,7 @@ export default function DashboardPage() {
           .select("key, value")
           .in("key", ["staff_access_enabled", "admin_email"]);
 
-        if (settingsError) {
-          const isMissingTable = settingsError?.code === "PGRST205" || String(settingsError?.message || "").includes("Could not find the table");
-          if (isMissingTable) {
-            console.warn("portal_settings missing:", settingsError);
-            setAccessMessage("Supabase tables not found. Run the SQL in docs/supabase-setup.md to create them.");
-          } else if (isMeaningfulError(settingsError)) {
-            console.error("portal_settings error:", settingsError);
-          } else {
-            console.warn("portal_settings warning (uninformative):", settingsError);
-          }
-        } else if (settingsData) {
+        if (settingsError) { throw new Error(settingsError.message || "Could not read staff access settings."); } else if (settingsData) {
           const enabledSetting = settingsData.find((row: any) => row.key === "staff_access_enabled");
           const adminSetting = settingsData.find((row: any) => row.key === "admin_email");
 
@@ -266,12 +256,18 @@ export default function DashboardPage() {
         setAdminEmail(null);
         setStaffEmails([]);
         setLoadingStaffAccess(false);
-        setAccessMessage("Supabase is unavailable. Upload controls are running in demo mode.");
+        setAccessMessage("Could not load staff access: " + (error instanceof Error ? error.message : "Database unavailable."));
       }
     }
 
-    loadStaffAccess();
-  }, [supabase]);
+    if (!user) return;
+    void loadStaffAccess();
+    const refreshAccess = () => void loadStaffAccess();
+    const interval = window.setInterval(refreshAccess, 30000);
+    window.addEventListener("focus", refreshAccess);
+    window.addEventListener("online", refreshAccess);
+    return () => { window.clearInterval(interval); window.removeEventListener("focus", refreshAccess); window.removeEventListener("online", refreshAccess); };
+  }, [supabase, user?.id]);
 
   useEffect(() => {
     if (!user || !supabase) return;
@@ -757,9 +753,7 @@ export default function DashboardPage() {
     const { data, error } = await supabase
       .from("portal_settings")
       .upsert({ key, value }, { onConflict: ["key"] });
-    if (error) {
-      console.error(error);
-    }
+    if (error) throw new Error(error.message || "Could not save staff access.");
     return data;
   }
 
@@ -770,25 +764,27 @@ export default function DashboardPage() {
     }
     if (!supabase) return;
 
+    try {
     if (staffAccessEnabled) {
-      setStaffAccessEnabled(false);
       await saveSetting("staff_access_enabled", "false");
+      setStaffAccessEnabled(false);
       setAccessMessage("Staff upload access is now locked for all staff accounts.");
       return;
     }
 
     const enteredCode = window.prompt("Enter the staff access code to unlock uploads")?.trim();
     if (enteredCode === STAFF_ACCESS_CODE) {
-      setStaffAccessEnabled(true);
       await saveSetting("staff_access_enabled", "true");
+      setStaffAccessEnabled(true);
       if (user?.email && !adminEmail) {
         setAdminEmail(user.email);
-        await saveSetting("admin_email", user.email);
+        await saveSetting("admin_email", user.email).catch(() => {});
       }
       setAccessMessage("Staff upload access is now unlocked for every registered account.");
     } else {
       setAccessMessage("Incorrect access code. Staff upload access remains locked.");
     }
+    } catch (error) { setAccessMessage("Staff access could not be saved: " + (error instanceof Error ? error.message : "Database error")); }
   }
 
   async function handleGrantStaffAccess(e: React.FormEvent) {
