@@ -2,12 +2,12 @@ export const STAFF_CLASS_ASSIGNMENTS: Readonly<Record<string, readonly string[]>
   "mijane4real@gmail.com": ["Primary 3R"],
   "onuigbochidimmamaureen042@gmail.com": ["Nursery 3R"],
   "chinaemeremmirabel@gmail.com": ["Nursery 1S"],
-  "ucheg7359@gmail.com": ["Nursery 3T"],
-  "onyii4god91@gmail.com": ["Nursery 2R"],
-  "chinecheremekweozor@gmail.com": ["Nursery 1T"],
+  "faithgodwinbest@gmail.com": ["Nursery 3T"],
+  "derac4154@gmail.com": ["Nursery 1T"],
   "osigweoluchukwu33@gmail.com": ["Nursery 1R"],
-  "chidimma92@gmail.com": ["Primary 4R"],
-  "teachernenye@gmail.com": ["Nursery 2T"],
+  "divinevictory253@gmail.com": ["Primary 1S"],
+  "teachernenye@gmail.com": ["Nursery 2R"],
+  "sandrauzoigwe06@gmail.com": ["Nursery 2T"],
   "fabian.i.nwangwu@gmail.com": ["Primary 4T"],
   "hopeanyina@gmail.com": ["Primary 2T"],
   "chidimmachukwu584@gmail.com": ["Nursery 1R"],
@@ -18,7 +18,6 @@ export const STAFF_CLASS_ASSIGNMENTS: Readonly<Record<string, readonly string[]>
   "kelechukwuchidimma32@gmail.com": ["Primary 4R"],
   "kinkymomee352@gmail.com": ["Primary 1R"],
   "ezeibeoluebube2@gmail.com": ["Primary 2R"],
-  "sandrauzoigwe@gmail.com": ["Nursery 2R"],
 };
 
 export function getStaffClasses(email?: string | null): readonly string[] {
