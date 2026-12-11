@@ -91,12 +91,15 @@ export default function AuthForm() {
         const { data, error } = await supabase.auth.signUp({
           email: normalizedEmail,
           password,
-          options: { data: { portal_role: "staff" } },
+          options: {
+            data: { portal_role: "staff" },
+            emailRedirectTo: `${window.location.origin}/login`,
+          },
         });
         if (error) {
           setMessage(error.message);
         } else {
-          setMessage("Sign-up successful. Check your email for confirmation.");
+          setMessage("Check your inbox and spam folder for the confirmation link. If it does not arrive, select Resend confirmation email.");
           if (data.session) {
             router.replace("/dashboard");
           }
@@ -123,23 +126,30 @@ export default function AuthForm() {
     setMessage("Signed out.");
   }
 
-  async function handleForgotPassword() {
+  async function sendAuthEmail(kind: "recovery" | "signup") {
     setMessage(null);
     const normalizedEmail = email.trim().toLowerCase();
-    if (!normalizedEmail) {
-      setMessage("Enter your staff email address first, then select Forgot password.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      setMessage("Enter a valid staff email address first.");
       return;
     }
     if (!supabase) {
-      setMessage("Supabase is not configured. Password recovery is unavailable.");
+      setMessage("The staff email service is unavailable.");
       return;
     }
     setLoading(true);
-    const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
-      redirectTo: `${window.location.origin}/reset-password`,
-    });
-    setLoading(false);
-    setMessage(error ? error.message : "Password reset link sent. Check your email inbox and spam folder.");
+    try {
+      const origin = window.location.origin;
+      const { error } = kind === "recovery"
+        ? await supabase.auth.resetPasswordForEmail(normalizedEmail, { redirectTo: `${origin}/reset-password` })
+        : await supabase.auth.resend({ type: "signup", email: normalizedEmail, options: { emailRedirectTo: `${origin}/login` } });
+      const link = kind === "recovery" ? "reset" : "confirmation";
+      setMessage(error ? error.message : `If your account is eligible, a ${link} link will be sent. Check your inbox and spam folder.`);
+    } catch {
+      setMessage("Could not request the email. Check your connection and try again.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   if (user)
@@ -201,7 +211,7 @@ export default function AuthForm() {
               <div>
                 <div className="mb-1 flex items-center justify-between gap-3">
                   <label className="block text-sm text-slate-300">Password</label>
-                  {mode === "sign-in" && <button type="button" onClick={handleForgotPassword} className="text-sm font-semibold text-sky-300 hover:text-sky-200">Forgot password?</button>}
+                  {mode === "sign-in" && <button type="button" disabled={loading} onClick={() => sendAuthEmail("recovery")} className="text-sm font-semibold text-sky-300 hover:text-sky-200 disabled:opacity-60">Forgot password?</button>}
                 </div>
                 <div className="relative">
                   <input value={password} onChange={(e) => setPassword(e.target.value)} type={showPassword ? "text" : "password"} required minLength={6} className="w-full rounded-2xl border border-white/10 bg-slate-800 py-2 pl-3 pr-12 text-sm text-white outline-none focus:border-sky-400" placeholder="Enter your password" />
@@ -228,10 +238,13 @@ export default function AuthForm() {
               </div>
             </div>
 
-            {message && <p className="mt-4 text-sm text-slate-200">{message}</p>}
+            {message && <p role="status" className="mt-4 text-sm text-slate-200">{message}</p>}
 
             <button type="submit" disabled={loading} className="mt-5 min-h-12 w-full touch-manipulation rounded-2xl bg-sky-500 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-600 disabled:cursor-not-allowed disabled:opacity-70">
               {loading ? "Please wait..." : mode === "sign-in" ? "Sign in" : "Create account"}
+            </button>
+            <button type="button" disabled={loading} onClick={() => sendAuthEmail("signup")} className="mt-3 text-sm font-semibold text-sky-300 hover:text-sky-200 disabled:opacity-60">
+              Resend confirmation email
             </button>
           </form>
         </div>
