@@ -7,7 +7,7 @@ export const STAFF_CLASS_ASSIGNMENTS: Readonly<Record<string, readonly string[]>
   "osigweoluchukwu33@gmail.com": ["Nursery 1R"],
   "divinevictory253@gmail.com": ["Primary 1S"],
   "teachernenye@gmail.com": ["Nursery 2R"],
-  "sandrauzoigwe06@gmail.com": ["Nursery 2T"],
+  "sandramadu85@gmail.com": ["Nursery 2T"],
   "fabian.i.nwangwu@gmail.com": ["Primary 4T"],
   "hopeanyina@gmail.com": ["Primary 2T"],
   "chidimmachukwu584@gmail.com": ["Nursery 1R"],

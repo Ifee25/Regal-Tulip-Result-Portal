@@ -5,7 +5,7 @@ WITH replacements (class_name, email) AS (
     ('Nursery 1T', 'derac4154@gmail.com'),
     ('Primary 1S', 'divinevictory253@gmail.com'),
     ('Nursery 2R', 'teachernenye@gmail.com'),
-    ('Nursery 2T', 'sandrauzoigwe06@gmail.com'),
+    ('Nursery 2T', 'sandramadu85@gmail.com'),
     ('Primary 4T', 'fabian.i.nwangwu@gmail.com'),
     ('Nursery 3T', 'faithgodwinbest@gmail.com'),
     ('Nursery 3R', 'onuigbochidimmamaureen042@gmail.com'),
@@ -34,4 +34,4 @@ assigned AS (
 )
 SELECT class_name, email, active
 FROM assigned
-ORDER BY class_name;
+ORDER BY class_name;            
