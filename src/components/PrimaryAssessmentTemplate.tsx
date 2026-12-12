@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   PRIMARY_AFFECTIVE_TRAITS,
   PRIMARY_PSYCHOMOTOR_SKILLS,
@@ -11,6 +11,7 @@ import {
   type PrimarySubjectResult,
 } from "@/types/assessment";
 import { getPrimaryRemark } from "@/lib/primaryRemark";
+import { formatPrimaryTotal, getPrimaryAverage, getPrimaryPercentage, getPrimaryTotal } from "@/lib/primaryScore";
 import { splitTextToInputWidth } from "@/lib/inputTextFit";
 
 type Props = {
@@ -101,10 +102,19 @@ export default function PrimaryAssessmentTemplate({ reg_no, pupil_id, student_na
     onCancel();
   }
 
-  const totals = useMemo(() => subjects.map((row) => (row.cat ?? 0) + (row.exam ?? 0)), [subjects]);
-  const grandTotal = totals.reduce((sum, value, index) => subjects[index].not_offered ? sum : sum + value, 0);
-  const completedSubjects = subjects.filter((row) => !row.not_offered && (row.cat !== undefined || row.exam !== undefined)).length;
-  const average = completedSubjects ? grandTotal / completedSubjects : 0;
+  const scoredSubjects = subjects.map((row) => {
+    const scored = { ...row, total: getPrimaryTotal(row) };
+    const percentage = getPrimaryPercentage(scored);
+    return { ...scored, remark: getPrimaryRemark(percentage ?? 0, percentage !== undefined) };
+  });
+  const average = getPrimaryAverage(scoredSubjects);
+  const totalMarks = scoredSubjects.reduce((sum, row) => sum + (row.total ?? 0), 0);
+  const includesExamOnlyScore = scoredSubjects.some((row) => row.cat_not_applicable && row.total !== undefined);
+  const possibleMarks = scoredSubjects.reduce((sum, row) => {
+    if (row.total === undefined) return sum;
+    return sum + (row.cat_not_applicable ? 60 : 100);
+  }, 0);
+  const displayedTotal = includesExamOnlyScore ? `${totalMarks}/${possibleMarks}` : totalMarks;
 
   const setInfoValue = (key: keyof typeof info, value: string) => setInfo((old) => ({ ...old, [key]: value }));
   const updateClassTeacherRemark = (value: string, input: HTMLInputElement) => {
@@ -139,23 +149,41 @@ export default function PrimaryAssessmentTemplate({ reg_no, pupil_id, student_na
       return;
     }
 
-    if ((key === "cat" || key === "exam") && value.trim().toUpperCase().startsWith("N")) {
+    const normalized = value.trim().toUpperCase();
+    if (key === "cat" && ["N", "N/", "NA", "N/A"].includes(normalized)) {
+      const complete = normalized === "N/A" || normalized === "NA";
+      setScoreDrafts((old) => ({ ...old, [draftId]: complete ? "N/A" : normalized }));
+      if (complete) {
+        setSubjects((old) => old.map((row, i) => i === index
+          ? { ...row, cat: undefined, cat_not_applicable: true }
+          : row));
+      }
+      return;
+    }
+
+    if (key === "exam" && normalized.startsWith("N")) {
       setScoreDrafts((old) => {
         const next = { ...old };
         Object.keys(next).filter((id) => id.startsWith(`${index}:`)).forEach((id) => delete next[id]);
         return next;
       });
       setSubjects((old) => old.map((row, i) => i === index
-        ? { ...row, not_offered: true, cat: undefined, exam: undefined }
+        ? { ...row, not_offered: true, cat: undefined, cat_not_applicable: undefined, exam: undefined }
         : row));
       return;
     }
 
     if (!/^\d*\.?\d*$/.test(value)) return;
+    if ((key === "cat" && Number(value) > 40) || (key === "exam" && Number(value) > 60)) return;
     setScoreDrafts((old) => ({ ...old, [draftId]: value }));
     setSubjects((old) => old.map((row, i) => {
       if (i !== index) return row;
-      return { ...row, not_offered: false, [key]: value === "" || value === "." ? undefined : Number(value) };
+      return {
+        ...row,
+        not_offered: false,
+        [key]: value === "" || value === "." ? undefined : Number(value),
+        cat_not_applicable: key === "cat" ? undefined : row.cat_not_applicable,
+      };
     }));
   };
   const finishScoreEdit = (index: number, key: keyof PrimarySubjectResult) => {
@@ -188,7 +216,7 @@ export default function PrimaryAssessmentTemplate({ reg_no, pupil_id, student_na
         class_teacher_remarks_continued: info.classTeacherRemarkContinued,
         class_teacher_signature: info.classTeacherSignature,
         head_teacher_remarks: info.headTeacherRemark,
-        primary_subjects: subjects.map((row, index) => ({ ...row, total: row.not_offered ? undefined : totals[index], remark: row.not_offered ? "" : getPrimaryRemark(totals[index], row.cat !== undefined || row.exam !== undefined) })),
+        primary_subjects: scoredSubjects,
         affective_traits: affectiveTraits, psychomotor_skills: psychomotorSkills,
       });
       if (draftKey) window.localStorage.removeItem(draftKey);
@@ -203,9 +231,24 @@ export default function PrimaryAssessmentTemplate({ reg_no, pupil_id, student_na
       <b>{label}</b><input value={info[key]} readOnly={locked} onChange={(e) => setInfoValue(key, e.target.value)} className="min-w-0 flex-1 border-0 border-b border-dotted border-black bg-transparent px-1 outline-none" />
     </label>
   );
-  const scoreInput = (row: number, key: keyof PrimarySubjectResult, max?: number, locked = false) => (
-    <input type="text" inputMode="decimal" min={0} max={max} readOnly={locked} value={subjects[row].not_offered && (key === "cat" || key === "exam") ? "N/A" : scoreDrafts[`${row}:${String(key)}`] ?? subjects[row][key] as number | undefined ?? ""} onChange={(e) => updateSubject(row, key, e.target.value)} onBlur={() => finishScoreEdit(row, key)} className={`h-full w-full bg-transparent px-1 text-center outline-none ${locked ? "cursor-default" : ""}`} />
-  );
+  const scoreInput = (index: number, key: "cat" | "exam" | "class_highest_score" | "class_lowest_score", locked = false) => {
+    const subject = subjects[index];
+    const unavailable = (subject.not_offered && (key === "cat" || key === "exam"))
+      || (key === "cat" && subject.cat_not_applicable);
+    const value = scoreDrafts[`${index}:${key}`] ?? (unavailable ? "N/A" : subject[key] ?? "");
+    return (
+      <input
+        type="text"
+        inputMode={key === "cat" ? "text" : "decimal"}
+        aria-label={`${subject.subject} ${key.replaceAll("_", " ")}`}
+        readOnly={locked || readOnly}
+        value={value}
+        onChange={(e) => updateSubject(index, key, e.target.value)}
+        onBlur={() => finishScoreEdit(index, key)}
+        className={`h-full w-full bg-transparent px-1 text-center outline-none ${locked ? "cursor-default" : ""}`}
+      />
+    );
+  };
 
   return (
     <div className="result-entry-page primary-entry-page min-h-screen bg-slate-200 p-3 text-black sm:p-6">
@@ -234,22 +277,23 @@ export default function PrimaryAssessmentTemplate({ reg_no, pupil_id, student_na
               {lineInput("teacher", "TEACHER:")}
             </div>
 
+            {!readOnly && <p className="mb-2 text-sm print:hidden">Enter N/A in CAT 40 if the pupil missed the test. The exam score will count out of 60.</p>}
             <table className="w-full table-fixed border-collapse border-2 border-black">
               <colgroup><col className="w-[28%]" /><col className="w-[6.2%]" /><col className="w-[6.2%]" /><col className="w-[6.2%]" /><col className="w-[7%]" /><col className="w-[7%]" /><col className="w-[11.5%]" /><col className="w-[22.5%]" /><col className="w-[5.4%]" /></colgroup>
               <thead><tr className="h-16">
-                <th className="border border-black text-xl">SUBJECT</th><th className="border border-black font-normal">CAT 40</th><th className="border border-black font-normal">EXAM<br />60</th><th className="border border-black font-normal">TOTAL<br />100</th><th className="border border-black font-normal">CLASS<br />HIGHEST<br />SCORE</th><th className="border border-black font-normal">CLASS<br />LOWEST<br />SCORE</th><th className="border border-black font-normal">REMARK</th><th className="border border-black px-4 text-left align-bottom">AFFECTIVE TRAITS</th><th className="border border-black" /></tr></thead>
+                <th className="border border-black text-xl">SUBJECT</th><th className="border border-black font-normal">CAT 40</th><th className="border border-black font-normal">EXAM<br />60</th><th className="border border-black font-normal">TOTAL<br />100 / 60</th><th className="border border-black font-normal">CLASS<br />HIGHEST<br />SCORE</th><th className="border border-black font-normal">CLASS<br />LOWEST<br />SCORE</th><th className="border border-black font-normal">REMARK</th><th className="border border-black px-4 text-left align-bottom">AFFECTIVE TRAITS</th><th className="border border-black" /></tr></thead>
               <tbody>{subjects.map((row, index) => {
                 const affective = affectiveTraits[index];
                 const psychomotorIndex = index - 13;
                 const psychomotor = psychomotorSkills[psychomotorIndex];
                 return <tr key={row.subject} className="h-7">
-                  <td className="border border-black px-3 font-medium">{row.subject}</td><td className="border border-black">{scoreInput(index, "cat", 40)}</td><td className="border border-black">{scoreInput(index, "exam", 60)}</td><td className="border border-black text-center">{row.not_offered ? "N/A" : totals[index] || ""}</td><td className="border border-black">{scoreInput(index, "class_highest_score", 100, true)}</td><td className="border border-black">{scoreInput(index, "class_lowest_score", 100, true)}</td><td className="border border-black px-1 text-center text-[12px] font-semibold">{row.not_offered ? "N/A" : getPrimaryRemark(totals[index], row.cat !== undefined || row.exam !== undefined)}</td>
+                  <td className="border border-black px-3 font-medium">{row.subject}</td><td className="border border-black">{scoreInput(index, "cat")}</td><td className="border border-black">{scoreInput(index, "exam")}</td><td className="border border-black text-center">{formatPrimaryTotal(scoredSubjects[index])}</td><td className="border border-black">{scoreInput(index, "class_highest_score", true)}</td><td className="border border-black">{scoreInput(index, "class_lowest_score", true)}</td><td className="border border-black px-1 text-center text-[12px] font-semibold">{row.not_offered ? "N/A" : scoredSubjects[index].remark}</td>
                   <td className={`border border-black px-4 ${index === 12 ? "font-bold" : ""}`}>{index === 11 ? "" : index === 12 ? "PSYCHOMOTOR SKILLS" : affective?.label ?? psychomotor?.label ?? ""}</td>
                   <td className="border border-black">{affective ? <select aria-label={`${affective.label} rating`} value={affective.rating ?? ""} onChange={(e) => updateRating("affective", index, e.target.value)} className="rating-select h-full w-full bg-transparent text-center outline-none"><option value="" /><option>A</option><option>B</option><option>C</option></select> : psychomotor ? <select aria-label={`${psychomotor.label} rating`} value={psychomotor.rating ?? ""} onChange={(e) => updateRating("psychomotor", psychomotorIndex, e.target.value)} className="rating-select h-full w-full bg-transparent text-center outline-none"><option value="" /><option>A</option><option>B</option><option>C</option></select> : null}</td>
                 </tr>;
               })}
-              <tr className="h-8 font-bold"><td className="border border-black px-3">TOTAL</td><td className="border border-black" /><td className="border border-black" /><td className="border border-black text-center">{grandTotal || ""}</td>{[0,1,2,3,4].map((n) => <td key={n} className="border border-black" />)}</tr>
-              <tr className="h-8 font-bold"><td className="border border-black px-3">AVERAGE</td><td className="border border-black" /><td className="border border-black" /><td className="border border-black text-center">{average ? average.toFixed(1) : ""}</td>{[0,1,2,3,4].map((n) => <td key={n} className="border border-black" />)}</tr></tbody>
+              <tr className="h-8 font-bold"><td className="border border-black px-3">TOTAL</td><td className="border border-black" /><td className="border border-black" /><td className="border border-black text-center">{possibleMarks ? displayedTotal : ""}</td>{[0,1,2,3,4].map((n) => <td key={n} className="border border-black" />)}</tr>
+              <tr className="h-8 font-bold"><td className="border border-black px-3">AVERAGE</td><td className="border border-black" /><td className="border border-black" /><td className="border border-black text-center">{average === undefined ? "" : `${average.toFixed(1)}%`}</td>{[0,1,2,3,4].map((n) => <td key={n} className="border border-black" />)}</tr></tbody>
             </table>
 
             <div className="mt-5 grid grid-cols-[1fr_2.4fr_1.45fr] gap-x-5 gap-y-4">

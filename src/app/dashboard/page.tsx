@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { resultSession, matchesResultFilters } from "@/lib/resultFilters";
 import { findSelectedPupil } from "@/lib/pupilSelection";
+import { formatPrimaryTotal, getPrimaryAverage } from "@/lib/primaryScore";
 import { getBrowserSupabase } from "@/lib/supabaseClient";
 import { clearAdminSession } from "@/lib/adminAuth";
 import AssessmentTemplate from "@/components/AssessmentTemplate";
@@ -113,14 +114,10 @@ export default function DashboardPage() {
       const assessment = (typeof row.assessment_data === "string"
         ? JSON.parse(row.assessment_data)
         : row.assessment_data) as AssessmentResult | undefined;
-      const totals = (assessment?.primary_subjects ?? [])
-        .filter((subject) =>
-          !subject.not_offered
-          && subject.total !== undefined
-          && (subject.cat !== undefined || subject.exam !== undefined))
-        .map((subject) => Number(subject.total))
-        .filter(Number.isFinite);
-      if (totals.length) return totals.reduce((sum, total) => sum + total, 0) / totals.length;
+      const subjects = (assessment?.primary_subjects ?? [])
+        .filter((subject) => subject.cat !== undefined || subject.exam !== undefined);
+      const average = getPrimaryAverage(subjects);
+      if (average !== undefined) return average;
     } catch {
       // Fall back to the stored term average for legacy or damaged rows.
     }
@@ -517,7 +514,7 @@ export default function DashboardPage() {
     setForm(current => ({...current, student_name: selectedPupil.name}));
     if (selectedSection === "Primary" && selectedTerm === "3rd Term") {
       let matchingRows = results.filter((row) =>
-        row.student_name?.trim().toLowerCase() === form.student_name.trim().toLowerCase() &&
+        // The pupil ID below also matches reports saved before the name order changed.
         row.class_name === selectedClassName &&
         (row.term === "1st Term" || row.term === "2nd Term") &&
         (() => {
@@ -582,12 +579,7 @@ export default function DashboardPage() {
     result={...result,pupil_id:selectedPupil.id,reg_no:selectedPupil.reg_no};
     // Nursery reports use developmental ratings, not academic averages.
     const averageScore = result.section === "Primary"
-      ? (() => {
-          const totals = (result.primary_subjects ?? [])
-            .filter((subject) => !subject.not_offered && subject.total !== undefined)
-            .map((subject) => subject.total as number);
-          return totals.length ? Number((totals.reduce((a, b) => a + b, 0) / totals.length).toFixed(2)) : 0;
-        })()
+      ? Number((getPrimaryAverage(result.primary_subjects ?? []) ?? 0).toFixed(2))
       : 0;
 
     const payload = {
@@ -732,7 +724,7 @@ export default function DashboardPage() {
     if (!assessment) return "";
     if (assessment.section === "Primary") {
       const subject = assessment.primary_subjects?.find((entry) => entry.subject === column);
-      return subject?.not_offered ? "N/A" : subject?.total ?? "";
+      return subject ? formatPrimaryTotal(subject) : "";
     }
     const category = assessment.assessments?.find((entry) => entry.name === column);
     const scores = (category?.items ?? [])

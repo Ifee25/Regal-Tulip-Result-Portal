@@ -9,6 +9,7 @@ import PrimaryAssessmentTemplate from "@/components/PrimaryAssessmentTemplate";
 import PrimaryThirdTermTemplate from "@/components/PrimaryThirdTermTemplate";
 import type { AssessmentResult } from "@/types/assessment";
 import { isPortalAdmin } from "@/lib/portalAdmins";
+import { getPrimaryAverage } from "@/lib/primaryScore";
 
 type LocalResult = {
   id: string;
@@ -167,14 +168,11 @@ export default function LocalResultDetail({ id, startInEditMode = false, returnC
       const correctedName = editedStudentName.trim();
       if (!correctedName) throw new Error("Pupil name cannot be empty.");
       updatedAssessment = { ...updatedAssessment, student_name: correctedName };
-      const totals = (updatedAssessment.primary_subjects ?? [])
-        .filter((subject) => !subject.not_offered && subject.total !== undefined)
-        .map((subject) => subject.total as number);
       let updated: LocalResult = {
         ...result,
         student_name: correctedName,
-        average_score: updatedAssessment.section === "Primary" && totals.length
-          ? Number((totals.reduce((sum, score) => sum + score, 0) / totals.length).toFixed(2))
+        average_score: updatedAssessment.section === "Primary"
+          ? Number((getPrimaryAverage(updatedAssessment.primary_subjects ?? []) ?? 0).toFixed(2))
           : 0,
         assessment_data: updatedAssessment,
       };

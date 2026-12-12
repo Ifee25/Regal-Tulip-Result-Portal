@@ -17,13 +17,13 @@ export async function GET(req:Request){
  for (let offset = 0; ; offset += pageSize) {
    const {data: page, error} = await db.from("pupils")
      .select("id,first_name,last_name,admission_number")
-     .eq("active", true).order("first_name").order("id")
+     .eq("active", true).order("last_name").order("first_name").order("id")
      .range(offset, offset + pageSize - 1);
    if (error) throw error;
    data.push(...(page ?? []));
    if (!page || page.length < pageSize) break;
  }
 
- return Response.json({pupils:(data??[]).map(p=>({id:p.id,name:[p.first_name,p.last_name].filter(Boolean).join(" "),reg_no:p.admission_number}))},{headers:{"Cache-Control":"no-store"}});
+ return Response.json({pupils:(data??[]).map(p=>({id:p.id,name:[p.last_name,p.first_name].filter(Boolean).join(" "),reg_no:p.admission_number}))},{headers:{"Cache-Control":"no-store"}});
  }catch{return Response.json({error:"Unable to load registered pupils."},{status:503});}
 }

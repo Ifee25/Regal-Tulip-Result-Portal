@@ -48,6 +48,7 @@ export type PrimarySubjectResult = {
   subject: string;
   not_offered?: boolean;
   cat?: number;
+  cat_not_applicable?: boolean;
   exam?: number;
   total?: number;
   class_highest_score?: number;

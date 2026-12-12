@@ -7,15 +7,22 @@ import {
   type AssessmentResult, type PrimaryRating, type PrimarySubjectResult,
 } from "@/types/assessment";
 import { getPrimaryRemark } from "@/lib/primaryRemark";
+import { getPrimaryPercentage } from "@/lib/primaryScore";
 import { splitTextToInputWidth } from "@/lib/inputTextFit";
 
 type Props = { reg_no?: string; pupil_id?: string; student_name: string; session: string; term: string; class_name: string; priorTermResults: { first?: AssessmentResult; second?: AssessmentResult }; onSubmit: (result: AssessmentResult) => Promise<void>; onCancel: () => void; initialResult?: AssessmentResult; readOnly?: boolean; draftKey?: string; onEdit?: () => void; submitLabel?: string };
 type Info = { age: string; averageAge: string; session: string; numberInClass: string; position: string; weightStart: string; weightEnd: string; heightStart: string; heightEnd: string; teacher: string; daysOpened: string; daysAbsent: string; nextTermBegins: string; classTeacherRemark: string; classTeacherRemarkContinued: string; classTeacherSignature: string; headTeacherRemark: string };
 
+function priorTermScore(result: AssessmentResult | undefined, index: number): number | undefined {
+  const row = result?.primary_subjects?.[index];
+  const percentage = row && getPrimaryPercentage(row);
+  return row?.cat_not_applicable && percentage !== undefined ? Number(percentage.toFixed(2)) : percentage;
+}
+
 const makeSubjects = (prior: Props["priorTermResults"]): PrimarySubjectResult[] => PRIMARY_THIRD_TERM_SUBJECTS.map((subject, index) => ({
   subject,
-  first_term_score: prior.first?.primary_subjects?.[index]?.total,
-  second_term_score: prior.second?.primary_subjects?.[index]?.total,
+  first_term_score: priorTermScore(prior.first, index),
+  second_term_score: priorTermScore(prior.second, index),
   not_offered: prior.first?.primary_subjects?.[index]?.not_offered || prior.second?.primary_subjects?.[index]?.not_offered,
 }));
 const makeRatings = (labels: readonly string[]): PrimaryRating[] => labels.map((label) => ({ label }));
