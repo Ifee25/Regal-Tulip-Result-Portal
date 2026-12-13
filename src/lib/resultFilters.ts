@@ -4,7 +4,7 @@ export function resultSession(row: { assessment_data?: unknown }): string {
     if (!data || typeof data.session !== "string") return "";
     const session = data.session.trim();
     const academicYear = session.normalize("NFKC").replace(/[\s\p{Cf}]/gu, "");
-    const years = /^(\d{4})[/⁄∕](\d{4})$/.exec(academicYear);
+    const years = /^(\d{4})[/⁄∕](\d{4})\.?$/.exec(academicYear);
     return years ? `${years[1]}/${years[2]}` : session;
   } catch { return ""; }
 }

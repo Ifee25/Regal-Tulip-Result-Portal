@@ -15,6 +15,7 @@ const { resultSession, matchesResultFilters } = moduleValue.exports;
 test("formatting variants of an academic session share one menu value and filter", () => {
   const rows = [
     { assessment_data: { session: "2025/2026" } },
+    { assessment_data: { session: "2025/2026." } },
     { assessment_data: JSON.stringify({ session: "2025 / 2026\u200b" }) },
     { assessment_data: { session: "２０２５／２０２６" } },
   ];
