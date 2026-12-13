@@ -52,6 +52,8 @@ export default function DashboardPage() {
   const [resultsArmFilter, setResultsArmFilter] = useState("All");
   const [resultsSessionFilter, setResultsSessionFilter] = useState("All");
   const [resultsTermFilter, setResultsTermFilter] = useState("All");
+  const [overviewSessionChoice, setOverviewSessionChoice] = useState("");
+  const [overviewTermChoice, setOverviewTermChoice] = useState("");
   const [showArmSummary, setShowArmSummary] = useState(false);
   const [form, setForm] = useState({ student_name: "", session: "2025/2026" });
   const [selectedTerm, setSelectedTerm] = useState(termOptions[0].value);
@@ -691,7 +693,6 @@ export default function DashboardPage() {
     setResultsMessage("Result deleted successfully.");
   }
 
-  const primaryResults = results.filter((row) => !isNurseryResult(row));
   const pendingUploadCount = results.filter((row) => String(row.id).startsWith("local-")).length;
   const armUploadCounts = results.reduce<Record<string, number>>((counts, row) => {
     const className = String(row.class_name ?? "");
@@ -699,6 +700,14 @@ export default function DashboardPage() {
     return counts;
   }, {});
   const resultSessionOptions = Array.from(new Set([...sessionOptions, ...results.map(resultSession).filter(Boolean)])).sort().reverse();
+  const uploadedResults = results.filter((row) => !String(row.id).startsWith("local-"));
+  const uploadedSessions = new Set(uploadedResults.map(resultSession));
+  const overviewSession = overviewSessionChoice || resultSessionOptions.find((session) => uploadedSessions.has(session)) || resultSessionOptions[0];
+  const sessionUploads = uploadedResults.filter((row) => resultSession(row) === overviewSession);
+  const latestSessionTerm = termOptions.findLast(({ value }) => sessionUploads.some((row) => row.term === value));
+  const overviewTerm = overviewTermChoice || latestSessionTerm?.value || termOptions[0].value;
+  const overviewUploads = sessionUploads.filter((row) => row.term === overviewTerm);
+  const primaryResults = overviewUploads.filter((row) => !isNurseryResult(row));
   const filteredResults = results.filter(row => matchesResultFilters(row, {
     className: isAdmin ? resultsArmFilter : "All", session: resultsSessionFilter, term: resultsTermFilter,
   }));
@@ -735,7 +744,7 @@ export default function DashboardPage() {
 
   const averageScore = primaryResults.length
     ? Math.round(primaryResults.reduce((sum, row) => sum + getTermAverage(row), 0) / primaryResults.length)
-    : 0;
+    : null;
 
   const STAFF_ACCESS_CODE = "school2026";
   const isAuthorizedUploader = Boolean(user) && staffAccessEnabled && assignedClasses.length > 0 && user?.user_metadata?.portal_role !== "guardian";
@@ -959,18 +968,35 @@ export default function DashboardPage() {
               {accessMessage}
             </div>
 
-            <div className="mt-6 grid gap-4 md:grid-cols-3">
+            <div className="mt-6 grid gap-3 sm:max-w-md sm:grid-cols-2">
+              <label className="text-sm font-medium text-slate-300">
+                Session
+                <select value={overviewSession} onChange={(event) => {
+                  setOverviewSessionChoice(event.target.value);
+                  setOverviewTermChoice("");
+                }} className="mt-1 block min-h-11 w-full rounded-xl border border-slate-700 bg-slate-800 px-3 text-white">
+                  {resultSessionOptions.map((session) => <option key={session} value={session}>{session}</option>)}
+                </select>
+              </label>
+              <label className="text-sm font-medium text-slate-300">
+                Term
+                <select value={overviewTerm} onChange={(event) => setOverviewTermChoice(event.target.value)} className="mt-1 block min-h-11 w-full rounded-xl border border-slate-700 bg-slate-800 px-3 text-white">
+                  {termOptions.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+                </select>
+              </label>
+            </div>
+            <div className="mt-4 grid gap-4 md:grid-cols-3">
               <div className="rounded-2xl border border-slate-800 bg-slate-800/80 p-4">
                 <p className="text-sm text-slate-400">Results uploaded</p>
-                <p className="mt-2 text-2xl font-semibold text-white">{results.length}</p>
+                <p className="mt-2 text-2xl font-semibold text-white">{overviewUploads.length}</p>
               </div>
               <div className="rounded-2xl border border-slate-800 bg-slate-800/80 p-4">
                 <p className="text-sm text-slate-400">Average score</p>
-                <p className="mt-2 text-2xl font-semibold text-emerald-400">{averageScore}%</p>
+                <p className="mt-2 text-2xl font-semibold text-emerald-400">{averageScore === null ? "—" : `${averageScore}%`}</p>
               </div>
               <div className="rounded-2xl border border-slate-800 bg-slate-800/80 p-4">
                 <p className="text-sm text-slate-400">Latest term</p>
-                <p className="mt-2 text-2xl font-semibold text-white">{results[0]?.term || "—"}</p>
+                <p className="mt-2 text-2xl font-semibold text-white">{overviewUploads.length ? overviewTerm : "—"}</p>
               </div>
             </div>
           </section>
