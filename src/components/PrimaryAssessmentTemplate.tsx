@@ -270,12 +270,11 @@ export default function PrimaryAssessmentTemplate({ reg_no, pupil_id, student_na
             </div>
             <div className="my-5 grid grid-cols-[.85fr_.8fr_1.2fr_1.2fr_1.55fr] gap-3">
               {lineInput("numberInClass", "NO IN CLASS:", "", true)}{lineInput("position", "POSITION:", "", true)}
-              <div className="flex gap-2"><b>WEIGHT:</b>{lineInput("weightStart", "W1 (kg)", "primary-short-line")}{lineInput("weightEnd", "W2 (kg)", "primary-short-line")}</div>
-              <div className="flex gap-2"><b>HEIGHT:</b>{lineInput("heightStart", "H1 (cm)", "primary-short-line")}{lineInput("heightEnd", "H2 (cm)", "primary-short-line")}</div>
+              <div className="primary-measurements flex gap-2"><b>WEIGHT:</b>{lineInput("weightStart", "W1 (kg)", "primary-short-line")}{lineInput("weightEnd", "W2 (kg)", "primary-short-line")}</div>
+              <div className="primary-measurements flex gap-2"><b>HEIGHT:</b>{lineInput("heightStart", "H1 (cm)", "primary-short-line")}{lineInput("heightEnd", "H2 (cm)", "primary-short-line")}</div>
               {lineInput("teacher", "TEACHER:")}
             </div>
 
-            {!readOnly && <p className="mb-2 text-sm print:hidden">Enter a dash (-) in CAT 40 if the pupil missed the test. The exam score will count out of 60.</p>}
             <table className="w-full table-fixed border-collapse border-2 border-black">
               <colgroup><col className="w-[28%]" /><col className="w-[6.2%]" /><col className="w-[6.2%]" /><col className="w-[6.2%]" /><col className="w-[7%]" /><col className="w-[7%]" /><col className="w-[11.5%]" /><col className="w-[22.5%]" /><col className="w-[5.4%]" /></colgroup>
               <thead><tr className="h-16">

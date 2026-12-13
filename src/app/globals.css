@@ -76,6 +76,25 @@ svg {
   min-width: 24px;
 }
 
+@media screen and (max-width: 800px) {
+  .primary-measurements {
+    flex-wrap: wrap;
+  }
+
+  .primary-measurements > b {
+    flex-basis: 100%;
+  }
+
+  .primary-measurements .primary-short-line {
+    min-width: max-content;
+  }
+
+  .primary-measurements input {
+    width: 6ch;
+    min-width: 6ch;
+  }
+}
+
 .rating-select {
   appearance: none;
   background-image: none;
