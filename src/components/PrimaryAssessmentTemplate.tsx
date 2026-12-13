@@ -296,8 +296,8 @@ export default function PrimaryAssessmentTemplate({ reg_no, pupil_id, student_na
               <tr className="h-8 font-bold"><td className="border border-black px-3">AVERAGE</td><td className="border border-black" /><td className="border border-black" /><td className="border border-black text-center">{average === undefined ? "" : `${average.toFixed(1)}%`}</td>{[0,1,2,3,4].map((n) => <td key={n} className="border border-black" />)}</tr></tbody>
             </table>
 
-            <div className="mt-5 grid grid-cols-[1fr_2.4fr_1.45fr] gap-x-5 gap-y-4">
-              {lineInput("daysOpened", "Number of times school opened:")}
+            <div className="mt-5 grid grid-cols-[minmax(17rem,1fr)_2.4fr_1.45fr] gap-x-5 gap-y-4">
+              {lineInput("daysOpened", "Number of times school opened:", "[&>input]:min-w-[5ch]")}
               <label className="flex min-w-0 items-end gap-1 whitespace-nowrap">
                 <b>Class Teacher&apos;s Remark:</b>
                 <input ref={remarksFirstLineRef} value={info.classTeacherRemark} onChange={(e) => updateClassTeacherRemark(e.target.value, e.target)} className="min-w-0 flex-1 border-0 border-b border-dotted border-black bg-transparent px-1 outline-none" />
