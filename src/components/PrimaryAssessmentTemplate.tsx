@@ -140,6 +140,14 @@ export default function PrimaryAssessmentTemplate({ reg_no, pupil_id, student_na
     const draftId = `${index}:${String(key)}`;
     const currentRow = subjects[index];
 
+    if (key === "cat" && value.trim() === "-") {
+      setScoreDrafts((old) => ({ ...old, [draftId]: "-" }));
+      setSubjects((old) => old.map((row, i) => i === index
+        ? { ...row, not_offered: false, cat: undefined, cat_not_applicable: true }
+        : row));
+      return;
+    }
+
     if (currentRow.not_offered) {
       if (value === "N/A") return;
       setScoreDrafts((old) => ({ ...old, [draftId]: "" }));
@@ -150,17 +158,6 @@ export default function PrimaryAssessmentTemplate({ reg_no, pupil_id, student_na
     }
 
     const normalized = value.trim().toUpperCase();
-    if (key === "cat" && ["N", "N/", "NA", "N/A"].includes(normalized)) {
-      const complete = normalized === "N/A" || normalized === "NA";
-      setScoreDrafts((old) => ({ ...old, [draftId]: complete ? "N/A" : normalized }));
-      if (complete) {
-        setSubjects((old) => old.map((row, i) => i === index
-          ? { ...row, cat: undefined, cat_not_applicable: true }
-          : row));
-      }
-      return;
-    }
-
     if (key === "exam" && normalized.startsWith("N")) {
       setScoreDrafts((old) => {
         const next = { ...old };
@@ -233,9 +230,10 @@ export default function PrimaryAssessmentTemplate({ reg_no, pupil_id, student_na
   );
   const scoreInput = (index: number, key: "cat" | "exam" | "class_highest_score" | "class_lowest_score", locked = false) => {
     const subject = subjects[index];
-    const unavailable = (subject.not_offered && (key === "cat" || key === "exam"))
-      || (key === "cat" && subject.cat_not_applicable);
-    const value = scoreDrafts[`${index}:${key}`] ?? (unavailable ? "N/A" : subject[key] ?? "");
+    const savedValue = subject.not_offered && (key === "cat" || key === "exam")
+      ? "N/A"
+      : key === "cat" && subject.cat_not_applicable ? "-" : subject[key] ?? "";
+    const value = scoreDrafts[`${index}:${key}`] ?? savedValue;
     return (
       <input
         type="text"
@@ -277,7 +275,7 @@ export default function PrimaryAssessmentTemplate({ reg_no, pupil_id, student_na
               {lineInput("teacher", "TEACHER:")}
             </div>
 
-            {!readOnly && <p className="mb-2 text-sm print:hidden">Enter N/A in CAT 40 if the pupil missed the test. The exam score will count out of 60.</p>}
+            {!readOnly && <p className="mb-2 text-sm print:hidden">Enter a dash (-) in CAT 40 if the pupil missed the test. The exam score will count out of 60.</p>}
             <table className="w-full table-fixed border-collapse border-2 border-black">
               <colgroup><col className="w-[28%]" /><col className="w-[6.2%]" /><col className="w-[6.2%]" /><col className="w-[6.2%]" /><col className="w-[7%]" /><col className="w-[7%]" /><col className="w-[11.5%]" /><col className="w-[22.5%]" /><col className="w-[5.4%]" /></colgroup>
               <thead><tr className="h-16">
