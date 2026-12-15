@@ -202,7 +202,7 @@ svg {
   .primary-standard-sheet {
     width: 1480px !important;
     padding: 32px !important;
-    transform: translateX(-50%) scale(0.72);
+    transform: translateX(-50%) scale(0.66);
   }
 
   .primary-standard-sheet > div {
@@ -213,7 +213,7 @@ svg {
   .primary-annual-sheet {
     width: 1500px !important;
     padding: 36px !important;
-    transform: translateX(-50%) scale(0.72);
+    transform: translateX(-50%) scale(0.66);
   }
 
   .primary-annual-sheet > div {
