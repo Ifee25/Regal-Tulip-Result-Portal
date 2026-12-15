@@ -309,9 +309,9 @@ export default function PrimaryAssessmentTemplate({ reg_no, pupil_id, student_na
                 <input aria-label="Class teacher signature" value={info.classTeacherSignature} onChange={(e) => setInfoValue("classTeacherSignature", e.target.value)} className="min-w-0 border-0 border-b border-black bg-transparent px-1 outline-none" />
               </div>
               <div className="grid grid-cols-2 gap-x-5 font-bold"><span>A: &nbsp;EXCELLENT</span><span>H2: &nbsp;END OF TERM</span></div>
-              {lineInput("nextTermBegins", "Next Term Begins:")}{lineInput("headTeacherRemark", "Head Teacher's Remark:", showApprovalStamp ? "pr-20" : "")}
+              {lineInput("nextTermBegins", "Next Term Begins:")}{lineInput("headTeacherRemark", "Head Teacher's Remark:", showApprovalStamp ? "pr-22" : "")}
               <div className="grid grid-cols-2 gap-x-5 font-bold"><span>B: &nbsp;GOOD</span><span>W1: &nbsp;BEGINNING OF TERM</span></div>
-              <div /><div className={`relative grid grid-cols-[1fr_auto_1fr] items-end gap-2 ${showApprovalStamp ? "pr-20" : ""}`}><span className="border-b border-black" /><span>Signature:</span><span className="border-b border-black" />{showApprovalStamp && <ResultApprovalStamp className="absolute bottom-0 right-0" />}</div>
+              <div /><div className={`relative grid grid-cols-[1fr_auto_1fr] items-end gap-2 ${showApprovalStamp ? "pr-22" : ""}`}><span className="border-b border-black" /><span>Signature:</span><span className="border-b border-black" />{showApprovalStamp && <ResultApprovalStamp className="absolute bottom-0 right-0" />}</div>
               <div className="grid grid-cols-2 gap-x-5 font-bold"><span>C: &nbsp;AVERAGE</span><span>W2: &nbsp;END OF TERM</span></div>
             </div>
           </div>

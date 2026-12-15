@@ -5,11 +5,11 @@ export default function ResultApprovalStamp({ className = "" }: { className?: st
     <Image
       src="/regal-tulip-approval-stamp.png"
       alt="Approved by Regal Tulip School"
-      width={64}
-      height={64}
+      width={72}
+      height={72}
       unoptimized
       loading="eager"
-      className={`h-[64px] w-[64px] shrink-0 object-contain ${className}`}
+      className={`h-[72px] w-[72px] shrink-0 object-contain ${className}`}
     />
   );
 }
