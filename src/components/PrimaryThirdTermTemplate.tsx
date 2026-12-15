@@ -217,7 +217,7 @@ export default function PrimaryThirdTermTemplate({ reg_no, pupil_id, student_nam
           {line("nextTermBegins", "Next Term Begins:")}
           <div className="grid grid-cols-[auto_minmax(70px,1fr)_auto_100px] items-end gap-2 whitespace-nowrap"><b>Head Teacher&apos;s Remark:</b><input value={info.headTeacherRemark} onChange={(e) => setInfoValue("headTeacherRemark", e.target.value)} className="min-w-0 border-0 border-b border-black bg-transparent px-1 outline-none" />{!showApprovalStamp && <><span>Signature:</span><span className="border-b border-black" /></>}</div>
           <div className="grid grid-cols-[1fr_auto] gap-4 font-bold"><span>B: GOOD</span><span className="whitespace-nowrap">W1: BEGINNING OF TERM</span></div>
-          <div />{showApprovalStamp ? <div className="relative flex items-end gap-2 pr-22"><span>Signature:</span><span className="w-24 border-b border-black" /><ResultApprovalStamp className="absolute bottom-0 right-0" /></div> : <div />}
+          <div />{showApprovalStamp ? <div className="relative flex items-end gap-2 pr-26"><span>Signature:</span><span className="w-24 border-b border-black" /><ResultApprovalStamp className="absolute bottom-0 right-0" /></div> : <div />}
           <div className="grid grid-cols-[1fr_auto] gap-4 font-bold"><div><div>C: AVERAGE</div><div className="mt-5">D: BELOW AVERAGE</div></div><span className="whitespace-nowrap">W2: END OF TERM</span></div>
         </div>
       </div></div>
