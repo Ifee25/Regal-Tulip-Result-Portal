@@ -1,15 +1,15 @@
 import Image from "next/image";
 
-export default function ResultApprovalStamp({ className = "" }: { className?: string }) {
+export default function ResultApprovalStamp({ className = "", size = 96 }: { className?: string; size?: number }) {
   return (
     <Image
       src="/regal-tulip-approval-stamp.png"
       alt="Approved by Regal Tulip School"
-      width={96}
-      height={96}
+      width={size}
+      height={size}
       unoptimized
       loading="eager"
-      className={`h-[96px] w-[96px] shrink-0 object-contain ${className}`}
+      className={`shrink-0 object-contain ${className}`}
     />
   );
 }
