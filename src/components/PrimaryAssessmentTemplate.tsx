@@ -297,21 +297,21 @@ export default function PrimaryAssessmentTemplate({ reg_no, pupil_id, student_na
 
             <div className="mt-5 grid grid-cols-[minmax(17rem,1fr)_2.4fr_1.45fr] gap-x-5 gap-y-4">
               {lineInput("daysOpened", "Number of times school opened:", "[&>input]:min-w-[5ch]")}
-              <label className="flex min-w-0 items-end gap-1 whitespace-nowrap">
+              <label className={`flex min-w-0 items-end gap-1 whitespace-nowrap ${showApprovalStamp ? "pr-38" : ""}`}>
                 <b>Class Teacher&apos;s Remark:</b>
                 <input ref={remarksFirstLineRef} value={info.classTeacherRemark} onChange={(e) => updateClassTeacherRemark(e.target.value, e.target)} className="min-w-0 flex-1 border-0 border-b border-dotted border-black bg-transparent px-1 outline-none" />
               </label>
               <div className="grid grid-cols-2 gap-x-5 font-bold"><span>RATING KEY</span><span>H1: &nbsp;BEGINNING OF TERM</span></div>
               {lineInput("daysAbsent", "Number of times absent:")}
-              <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2">
+              <div className={`grid grid-cols-[1fr_auto_1fr] items-end gap-2 ${showApprovalStamp ? "pr-38" : ""}`}>
                 <input ref={remarksContinuationRef} aria-label="Continue class teacher remarks" value={info.classTeacherRemarkContinued} onChange={(e) => setInfoValue("classTeacherRemarkContinued", e.target.value)} className="min-w-0 border-0 border-b border-black bg-transparent px-1 outline-none" />
                 <span>Signature:</span>
                 <input aria-label="Class teacher signature" value={info.classTeacherSignature} onChange={(e) => setInfoValue("classTeacherSignature", e.target.value)} className="min-w-0 border-0 border-b border-black bg-transparent px-1 outline-none" />
               </div>
               <div className="grid grid-cols-2 gap-x-5 font-bold"><span>A: &nbsp;EXCELLENT</span><span>H2: &nbsp;END OF TERM</span></div>
-              {lineInput("nextTermBegins", "Next Term Begins:")}{lineInput("headTeacherRemark", "Head Teacher's Remark:", showApprovalStamp ? "pr-26" : "")}
+              {lineInput("nextTermBegins", "Next Term Begins:")}{lineInput("headTeacherRemark", "Head Teacher's Remark:", showApprovalStamp ? "pr-38" : "")}
               <div className="grid grid-cols-2 gap-x-5 font-bold"><span>B: &nbsp;GOOD</span><span>W1: &nbsp;BEGINNING OF TERM</span></div>
-              <div /><div className={`relative grid grid-cols-[1fr_auto_1fr] items-end gap-2 ${showApprovalStamp ? "pr-26" : ""}`}><span className="border-b border-black" /><span>Signature:</span><span className="border-b border-black" />{showApprovalStamp && <ResultApprovalStamp className="absolute bottom-0 right-0" />}</div>
+              <div /><div className={`relative grid grid-cols-[1fr_auto_1fr] items-end gap-2 ${showApprovalStamp ? "pr-38" : ""}`}><span className="border-b border-black" /><span>Signature:</span><span className="border-b border-black" />{showApprovalStamp && <ResultApprovalStamp size={144} className="absolute bottom-0 right-0" />}</div>
               <div className="grid grid-cols-2 gap-x-5 font-bold"><span>C: &nbsp;AVERAGE</span><span>W2: &nbsp;END OF TERM</span></div>
             </div>
           </div>

@@ -205,19 +205,19 @@ export default function PrimaryThirdTermTemplate({ reg_no, pupil_id, student_nam
         </table>
         <div className="mt-6 grid grid-cols-[minmax(17rem,1.2fr)_2.65fr_1.5fr] gap-x-6 gap-y-5">
           {line("daysOpened", "Number of times school opened:", "[&>input]:min-w-[5ch]")}
-          <label className="flex min-w-0 items-end gap-1 whitespace-nowrap"><b>Class Teacher&apos;s Remark:</b><input ref={remarksFirstLineRef} value={info.classTeacherRemark} onChange={(e) => updateClassTeacherRemark(e.target.value, e.target)} className="min-w-0 flex-1 border-0 border-b border-black bg-transparent px-1 outline-none" /></label>
+          <label className={`flex min-w-0 items-end gap-1 whitespace-nowrap ${showApprovalStamp ? "pr-38" : ""}`}><b>Class Teacher&apos;s Remark:</b><input ref={remarksFirstLineRef} value={info.classTeacherRemark} onChange={(e) => updateClassTeacherRemark(e.target.value, e.target)} className="min-w-0 flex-1 border-0 border-b border-black bg-transparent px-1 outline-none" /></label>
           <div className="grid grid-cols-[1fr_auto] gap-4 font-bold"><span>RATING KEY</span><span className="whitespace-nowrap">H1: BEGINNING OF TERM</span></div>
           {line("daysAbsent", "Number of times absent:")}
-          <div className="grid grid-cols-[1fr_auto_100px] items-end gap-2">
+          <div className={`grid grid-cols-[1fr_auto_100px] items-end gap-2 ${showApprovalStamp ? "pr-38" : ""}`}>
             <input ref={remarksContinuationRef} aria-label="Continue class teacher remarks" value={info.classTeacherRemarkContinued} onChange={(e) => setInfoValue("classTeacherRemarkContinued", e.target.value)} className="min-w-0 border-0 border-b border-black bg-transparent px-1 outline-none" />
             <span>Signature:</span>
             <input aria-label="Class teacher signature" value={info.classTeacherSignature} onChange={(e) => setInfoValue("classTeacherSignature", e.target.value)} className="min-w-0 border-0 border-b border-black bg-transparent px-1 outline-none" />
           </div>
           <div className="grid grid-cols-[1fr_auto] gap-4 font-bold"><span>A: EXCELLENT</span><span className="whitespace-nowrap">H2: END OF TERM</span></div>
           {line("nextTermBegins", "Next Term Begins:")}
-          <div className="grid grid-cols-[auto_minmax(70px,1fr)_auto_100px] items-end gap-2 whitespace-nowrap"><b>Head Teacher&apos;s Remark:</b><input value={info.headTeacherRemark} onChange={(e) => setInfoValue("headTeacherRemark", e.target.value)} className="min-w-0 border-0 border-b border-black bg-transparent px-1 outline-none" />{!showApprovalStamp && <><span>Signature:</span><span className="border-b border-black" /></>}</div>
+          <div className={`grid items-end gap-2 whitespace-nowrap ${showApprovalStamp ? "grid-cols-[auto_minmax(70px,1fr)] pr-38" : "grid-cols-[auto_minmax(70px,1fr)_auto_100px]"}`}><b>Head Teacher&apos;s Remark:</b><input value={info.headTeacherRemark} onChange={(e) => setInfoValue("headTeacherRemark", e.target.value)} className="min-w-0 border-0 border-b border-black bg-transparent px-1 outline-none" />{!showApprovalStamp && <><span>Signature:</span><span className="border-b border-black" /></>}</div>
           <div className="grid grid-cols-[1fr_auto] gap-4 font-bold"><span>B: GOOD</span><span className="whitespace-nowrap">W1: BEGINNING OF TERM</span></div>
-          <div />{showApprovalStamp ? <div className="relative flex items-end gap-2 pr-26"><span>Signature:</span><span className="w-24 border-b border-black" /><ResultApprovalStamp className="absolute bottom-0 right-0" /></div> : <div />}
+          <div />{showApprovalStamp ? <div className="relative flex items-end gap-2 pr-38"><span>Signature:</span><span className="w-24 border-b border-black" /><ResultApprovalStamp size={144} className="absolute bottom-0 right-0" /></div> : <div />}
           <div className="grid grid-cols-[1fr_auto] gap-4 font-bold"><div><div>C: AVERAGE</div><div className="mt-5">D: BELOW AVERAGE</div></div><span className="whitespace-nowrap">W2: END OF TERM</span></div>
         </div>
       </div></div>
