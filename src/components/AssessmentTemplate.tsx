@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import ResultApprovalStamp from "@/components/ResultApprovalStamp";
 import React, { useEffect, useRef, useState } from "react";
 import { AssessmentCategory, AssessmentResult, NURSERY_ASSESSMENTS } from "@/types/assessment";
 import { splitTextToInputWidth } from "@/lib/inputTextFit";
@@ -15,6 +16,7 @@ interface Props {
   onCancel: () => void;
   initialResult?: AssessmentResult;
   readOnly?: boolean;
+  showApprovalStamp?: boolean;
   draftKey?: string;
   onEdit?: () => void;
   submitLabel?: string;
@@ -31,7 +33,7 @@ type Info = {
 
 const pageOne = new Set(["NUMERACY", "VERBAL DEVELOPMENT", "WRITING"]);
 
-export default function AssessmentTemplate({ reg_no, pupil_id, student_name, session, term, class_name, section, onSubmit, onCancel, initialResult, readOnly = false, draftKey, onEdit, submitLabel = "Submit Result" }: Props) {
+export default function AssessmentTemplate({ reg_no, pupil_id, student_name, session, term, class_name, section, onSubmit, onCancel, initialResult, readOnly = false, showApprovalStamp = false, draftKey, onEdit, submitLabel = "Submit Result" }: Props) {
   const [assessments, setAssessments] = useState<AssessmentCategory[]>(
     (initialResult?.assessments?.length ? initialResult.assessments : NURSERY_ASSESSMENTS).map((category) => ({
       ...category,
@@ -284,7 +286,7 @@ export default function AssessmentTemplate({ reg_no, pupil_id, student_name, ses
             </label>
             <label>HEAD TEACHER’S REMARKS:<input value={info.headTeacherRemarks} onChange={(e) => updateInfo("headTeacherRemarks", e.target.value)} /></label>
             <div className="two-fields final-fields">
-              <label>SIGNATURE<input value={info.headTeacherSignature} onChange={(e) => updateInfo("headTeacherSignature", e.target.value)} /></label>
+              <div className="flex min-w-0 items-end gap-2"><label className="min-w-0 flex-1">SIGNATURE<input value={info.headTeacherSignature} onChange={(e) => updateInfo("headTeacherSignature", e.target.value)} /></label>{showApprovalStamp && <ResultApprovalStamp />}</div>
               <label>DATE:<input value={info.reportDate} onChange={(e) => updateInfo("reportDate", e.target.value)} /></label>
             </div>
           </section>

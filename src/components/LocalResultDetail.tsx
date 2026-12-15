@@ -206,6 +206,7 @@ export default function LocalResultDetail({ id, startInEditMode = false, returnC
       class_name: assessment.class_name || result.class_name,
       initialResult: assessment,
       readOnly: !editing,
+      showApprovalStamp: !editing && !result.id.startsWith("local-"),
       onEdit: canEdit ? () => {
         setEditedStudentName(result.student_name);
         setEditing(true);

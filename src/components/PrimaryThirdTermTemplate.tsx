@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import ResultApprovalStamp from "@/components/ResultApprovalStamp";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   PRIMARY_AFFECTIVE_TRAITS, PRIMARY_PSYCHOMOTOR_SKILLS, PRIMARY_THIRD_TERM_SUBJECTS,
@@ -10,7 +11,7 @@ import { getPrimaryRemark } from "@/lib/primaryRemark";
 import { getPrimaryPercentage } from "@/lib/primaryScore";
 import { splitTextToInputWidth } from "@/lib/inputTextFit";
 
-type Props = { reg_no?: string; pupil_id?: string; student_name: string; session: string; term: string; class_name: string; priorTermResults: { first?: AssessmentResult; second?: AssessmentResult }; onSubmit: (result: AssessmentResult) => Promise<void>; onCancel: () => void; initialResult?: AssessmentResult; readOnly?: boolean; draftKey?: string; onEdit?: () => void; submitLabel?: string };
+type Props = { reg_no?: string; pupil_id?: string; student_name: string; session: string; term: string; class_name: string; priorTermResults: { first?: AssessmentResult; second?: AssessmentResult }; onSubmit: (result: AssessmentResult) => Promise<void>; onCancel: () => void; initialResult?: AssessmentResult; readOnly?: boolean; showApprovalStamp?: boolean; draftKey?: string; onEdit?: () => void; submitLabel?: string };
 type Info = { age: string; averageAge: string; session: string; numberInClass: string; position: string; weightStart: string; weightEnd: string; heightStart: string; heightEnd: string; teacher: string; daysOpened: string; daysAbsent: string; nextTermBegins: string; classTeacherRemark: string; classTeacherRemarkContinued: string; classTeacherSignature: string; headTeacherRemark: string };
 
 function priorTermScore(result: AssessmentResult | undefined, index: number): number | undefined {
@@ -26,7 +27,7 @@ const makeSubjects = (prior: Props["priorTermResults"]): PrimarySubjectResult[] 
   not_offered: prior.first?.primary_subjects?.[index]?.not_offered || prior.second?.primary_subjects?.[index]?.not_offered,
 }));
 const makeRatings = (labels: readonly string[]): PrimaryRating[] => labels.map((label) => ({ label }));
-export default function PrimaryThirdTermTemplate({ reg_no, pupil_id, student_name, session, term, class_name, priorTermResults, onSubmit, onCancel, initialResult, readOnly = false, draftKey, onEdit, submitLabel = "Submit Result" }: Props) {
+export default function PrimaryThirdTermTemplate({ reg_no, pupil_id, student_name, session, term, class_name, priorTermResults, onSubmit, onCancel, initialResult, readOnly = false, showApprovalStamp = false, draftKey, onEdit, submitLabel = "Submit Result" }: Props) {
   const previousDetails = priorTermResults.second ?? priorTermResults.first;
   const [subjects, setSubjects] = useState(() => initialResult?.primary_subjects?.length ? initialResult.primary_subjects : makeSubjects(priorTermResults));
   const [scoreDrafts, setScoreDrafts] = useState<Record<string, string>>({});
@@ -214,9 +215,9 @@ export default function PrimaryThirdTermTemplate({ reg_no, pupil_id, student_nam
           </div>
           <div className="grid grid-cols-[1fr_auto] gap-4 font-bold"><span>A: EXCELLENT</span><span className="whitespace-nowrap">H2: END OF TERM</span></div>
           {line("nextTermBegins", "Next Term Begins:")}
-          <div className="grid grid-cols-[auto_minmax(70px,1fr)_auto_100px] items-end gap-2 whitespace-nowrap"><b>Head Teacher&apos;s Remark:</b><input value={info.headTeacherRemark} onChange={(e) => setInfoValue("headTeacherRemark", e.target.value)} className="min-w-0 border-0 border-b border-black bg-transparent px-1 outline-none" /><span>Signature:</span><span className="border-b border-black" /></div>
+          <div className="grid grid-cols-[auto_minmax(70px,1fr)_auto_100px] items-end gap-2 whitespace-nowrap"><b>Head Teacher&apos;s Remark:</b><input value={info.headTeacherRemark} onChange={(e) => setInfoValue("headTeacherRemark", e.target.value)} className="min-w-0 border-0 border-b border-black bg-transparent px-1 outline-none" />{!showApprovalStamp && <><span>Signature:</span><span className="border-b border-black" /></>}</div>
           <div className="grid grid-cols-[1fr_auto] gap-4 font-bold"><span>B: GOOD</span><span className="whitespace-nowrap">W1: BEGINNING OF TERM</span></div>
-          <div /><div />
+          <div />{showApprovalStamp ? <div className="relative flex items-end gap-2 pr-20"><span>Signature:</span><span className="w-24 border-b border-black" /><ResultApprovalStamp className="absolute bottom-0 right-0" /></div> : <div />}
           <div className="grid grid-cols-[1fr_auto] gap-4 font-bold"><div><div>C: AVERAGE</div><div className="mt-5">D: BELOW AVERAGE</div></div><span className="whitespace-nowrap">W2: END OF TERM</span></div>
         </div>
       </div></div>
