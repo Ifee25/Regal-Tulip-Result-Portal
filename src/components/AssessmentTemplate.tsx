@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import ResultApprovalStamp from "@/components/ResultApprovalStamp";
+import ReportSignature from "@/components/ReportSignature";
 import React, { useEffect, useRef, useState } from "react";
 import { AssessmentCategory, AssessmentResult, NURSERY_ASSESSMENTS } from "@/types/assessment";
 import { splitTextToInputWidth } from "@/lib/inputTextFit";
@@ -286,7 +287,7 @@ export default function AssessmentTemplate({ reg_no, pupil_id, student_name, ses
             </label>
             <label>HEAD TEACHER’S REMARKS:<input value={info.headTeacherRemarks} onChange={(e) => updateInfo("headTeacherRemarks", e.target.value)} /></label>
             <div className="two-fields final-fields">
-              <div className={`relative flex min-w-0 items-end gap-2 ${showApprovalStamp ? "min-h-[72px] pr-38" : ""}`}><label className="min-w-0 flex-1">SIGNATURE<input value={info.headTeacherSignature} onChange={(e) => updateInfo("headTeacherSignature", e.target.value)} /></label>{showApprovalStamp && <ResultApprovalStamp size={144} className="absolute bottom-0 right-0" />}</div>
+              <div className={`relative flex min-w-0 items-end gap-2 ${showApprovalStamp ? "min-h-[72px] pr-38" : ""}`}><label className="min-w-0 flex-1">SIGNATURE{showApprovalStamp ? <span className="relative min-w-0 flex-1 self-stretch border-b-2 border-black"><ReportSignature section="Nursery" /></span> : <input value={info.headTeacherSignature} onChange={(e) => updateInfo("headTeacherSignature", e.target.value)} />}</label>{showApprovalStamp && <ResultApprovalStamp size={144} className="absolute bottom-0 right-0" />}</div>
               <label>DATE:<input value={info.reportDate} onChange={(e) => updateInfo("reportDate", e.target.value)} /></label>
             </div>
           </section>

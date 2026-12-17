@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import ResultApprovalStamp from "@/components/ResultApprovalStamp";
+import ReportSignature from "@/components/ReportSignature";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   PRIMARY_AFFECTIVE_TRAITS, PRIMARY_PSYCHOMOTOR_SKILLS, PRIMARY_THIRD_TERM_SUBJECTS,
@@ -217,7 +218,7 @@ export default function PrimaryThirdTermTemplate({ reg_no, pupil_id, student_nam
           {line("nextTermBegins", "Next Term Begins:")}
           <div className={`grid items-end gap-2 whitespace-nowrap ${showApprovalStamp ? "grid-cols-[auto_minmax(70px,1fr)] pr-38" : "grid-cols-[auto_minmax(70px,1fr)_auto_100px]"}`}><b>Head Teacher&apos;s Remark:</b><input value={info.headTeacherRemark} onChange={(e) => setInfoValue("headTeacherRemark", e.target.value)} className="min-w-0 border-0 border-b border-black bg-transparent px-1 outline-none" />{!showApprovalStamp && <><span>Signature:</span><span className="border-b border-black" /></>}</div>
           <div className="grid grid-cols-[1fr_auto] gap-4 font-bold"><span>B: GOOD</span><span className="whitespace-nowrap">W1: BEGINNING OF TERM</span></div>
-          <div />{showApprovalStamp ? <div className="relative flex items-end gap-2 pr-38"><span>Signature:</span><span className="w-24 border-b border-black" /><ResultApprovalStamp size={144} className="absolute bottom-0 right-0" /></div> : <div />}
+          <div />{showApprovalStamp ? <div className="relative flex items-end gap-2 pr-38"><span>Signature:</span><span className="relative w-28 border-b border-black"><ReportSignature section="Primary" /></span><ResultApprovalStamp size={144} className="absolute bottom-0 right-0" /></div> : <div />}
           <div className="grid grid-cols-[1fr_auto] gap-4 font-bold"><div><div>C: AVERAGE</div><div className="mt-5">D: BELOW AVERAGE</div></div><span className="whitespace-nowrap">W2: END OF TERM</span></div>
         </div>
       </div></div>

@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import ResultApprovalStamp from "@/components/ResultApprovalStamp";
+import ReportSignature from "@/components/ReportSignature";
 import React, { useEffect, useRef, useState } from "react";
 import {
   PRIMARY_AFFECTIVE_TRAITS,
@@ -311,7 +312,7 @@ export default function PrimaryAssessmentTemplate({ reg_no, pupil_id, student_na
               <div className="grid grid-cols-2 gap-x-5 font-bold"><span>A: &nbsp;EXCELLENT</span><span>H2: &nbsp;END OF TERM</span></div>
               {lineInput("nextTermBegins", "Next Term Begins:")}{lineInput("headTeacherRemark", "Head Teacher's Remark:", showApprovalStamp ? "pr-38" : "")}
               <div className="grid grid-cols-2 gap-x-5 font-bold"><span>B: &nbsp;GOOD</span><span>W1: &nbsp;BEGINNING OF TERM</span></div>
-              <div /><div className={`relative grid grid-cols-[1fr_auto_1fr] items-end gap-2 ${showApprovalStamp ? "pr-38" : ""}`}><span className="border-b border-black" /><span>Signature:</span><span className="border-b border-black" />{showApprovalStamp && <ResultApprovalStamp size={144} className="absolute bottom-0 right-0" />}</div>
+              <div /><div className={`relative grid grid-cols-[1fr_auto_1fr] items-end gap-2 ${showApprovalStamp ? "pr-38" : ""}`}><span className="border-b border-black" /><span>Signature:</span><span className="relative border-b border-black">{showApprovalStamp && <ReportSignature section="Primary" />}</span>{showApprovalStamp && <ResultApprovalStamp size={144} className="absolute bottom-0 right-0" />}</div>
               <div className="grid grid-cols-2 gap-x-5 font-bold"><span>C: &nbsp;AVERAGE</span><span>W2: &nbsp;END OF TERM</span></div>
             </div>
           </div>
